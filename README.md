@@ -1,118 +1,126 @@
-# Laravel Clean API Boilerplate & CRUD Demo 🚀
+# Laravel Clean Architecture Boilerplate
 
-هذا المشروع عبارة عن قالب هيكلي (Boilerplate / Starter Kit) يعتمد على بنية نظيفة وممتازة للتطبيقات الكبيرة وخصوصاً الـ APIs الموجهة للوحات التحكم وتطبيقات الموبايل.
-
-يحتوي المشروع على **مثال CRUD كامل لمنتج (Demo Product)** يربط كل الطبقات ببعضها بطريقة مثالية لتسهيل الفهم والمحاكاة.
+A reusable **Laravel 12** REST API starter template built on **Clean Architecture** principles for dashboards, SaaS backends, and mobile APIs. Includes a complete **Demo Product CRUD** module demonstrating every layer end-to-end, along with pre-installed support for **JWT Authentication**, **Laravel Reverb WebSockets**, **PDF generation (with Arabic shaping)**, and **Excel exports**.
 
 ---
 
-## 🛠️ المميزات الرئيسية (Core Features)
+## Key Features
 
-1. **الروات التلقائية (Dynamic Route Autoloading)**:
-   * أي ملف روات `.php` تضعه داخل المجلد الفرعي `routes/api/v1/...` يتم تضمينه تلقائياً.
-   * يتم بناء الـ **URL Prefix** للروابط تلقائياً بالاعتماد على أسماء المجلدات (Nested Folder Prefixing).
-   
-2. **الكنترولرات أحادية الإجراء (Invokable/Single Action Controllers)**:
-   * كل كنترولر يحتوي على دالة واحدة فقط `__invoke` ومسؤول عن إجراء واحد (مثل: `StoreProductController`).
-   * تزيد من تنظيم الكود وتسهل عملية الاختبار (Testing).
-
-3. **الاستجابة الموحدة (Standardized ApiResponse Trait)**:
-   * توحيد شكل الاستجابة (JSON Structure) لجميع الـ Endpoints باستخدام الـ Trait المساعد `ApiResponse`.
-
-4. **فصل منطق الأعمال (Service Layer Pattern)**:
-   * الكنترولر لا يحتوي على أكواد تعامل مباشرة مع قاعدة البيانات، بل يتم عزلها داخل فئات الـ `Services`.
-
-5. **المصادقة باستخدام JWT (JSON Web Tokens)**:
-   * الحزمة مجهزة مسبقاً وجاهزة لتأمين مساراتك باستخدام `jwt` Guard.
+- **Dynamic Route Autoloading (`routes/api/v1/`):** Any `.php` file placed inside `routes/api/v1/...` is automatically loaded with its nested directory path applied as the URL prefix (e.g., `routes/api/v1/demo/products.php` -> `/api/v1/demo/...`).
+- **Invokable Single-Action Controllers:** Each controller class handles one focused action (`__invoke`), improving readability, maintainability, and testability.
+- **Service Layer Pattern:** Business logic and database operations are encapsulated in dedicated services (`app/Services/`), keeping controllers thin.
+- **Standardized JSON Responses (`ApiResponse` Trait):** Consistent response envelopes (`success`, `data`, `message`, `meta`, and pagination `links`/`meta`) across all endpoints.
+- **Form Requests & API Resources:** Strict request validation (`StoreProductRequest`, `UpdateProductRequest`) and structured output transformation (`ProductResource`).
+- **Localization Middleware:** `SetApiLanguage` middleware handling `Accept-Language` (`en`, `ar`).
+- **Pre-Installed Production Packages:**
+  - `php-open-source-saver/jwt-auth` (`2.8`) — Stateless JWT authentication
+  - `laravel/reverb` (`1.10`) — First-party WebSocket broadcasting server
+  - `barryvdh/laravel-dompdf` + `khaled.alshamaa/ar-php` (`7.0`) — PDF generation with Arabic text shaping
+  - `maatwebsite/excel` — Excel import/export workflows
 
 ---
 
-## 📂 الهيكل التنظيمي (Folder Structure)
+## Technology Stack
+
+- **Runtime & Framework:** PHP `^8.2`, Laravel `^12.0`
+- **Auth & Real-Time:** JWT Auth (`php-open-source-saver/jwt-auth`), Laravel Reverb
+- **Reporting & Exports:** Laravel DomPDF, Ar-PHP, Maatwebsite Excel
+- **Dev & Quality:** Laravel Pint, Laravel Sail, PHPUnit `^11.5`
+
+---
+
+## Project Structure
 
 ```text
 ├── app/
+│   ├── Helpers/ApiResponder.php
 │   ├── Http/
-│   │   ├── Controllers/
-│   │   │   └── Api/V1/        
-│   │   │       └── Demo/      <-- الكنترولرات أحادية الإجراء (Invokable)
-│   │   │           ├── ListProductsController.php
-│   │   │           ├── ShowProductController.php
-│   │   │           ├── StoreProductController.php
-│   │   │           ├── UpdateProductController.php
-│   │   │           └── DeleteProductController.php
-│   │   ├── Requests/          
-│   │   │   └── Api/V1/Demo/   <-- طبقة التحقق من صحة البيانات (Validation)
-│   │   │       ├── StoreProductRequest.php
-│   │   │       └── UpdateProductRequest.php
-│   │   └── Resources/         
-│   │       └── Api/V1/Demo/   <-- طبقة تنسيق وتغليف المخرجات (Response Format)
-│   │           └── ProductResource.php
-│   ├── Models/                
-│   │   └── DemoProduct.php    <-- نموذج قاعدة البيانات (Eloquent Model)
-│   ├── Services/              
-│   │   └── Demo/              <-- طبقة معالجة منطق الأعمال (Business Logic)
-│   │       └── ProductService.php
-│   └── Traits/
-│       └── ApiResponse.php    <-- مساعد الاستجابة الموحدة للـ APIs
-├── routes/
-│   └── api/
-│       └── v1/                
-│           └── demo/          <-- ملفات الروابط مقسمة حسب المجلدات
-│               └── products.php
-└── README.md
+│   │   ├── Controllers/Api/V1/Demo/
+│   │   │   ├── ListProductsController.php
+│   │   │   ├── ShowProductController.php
+│   │   │   ├── StoreProductController.php
+│   │   │   ├── UpdateProductController.php
+│   │   │   └── DeleteProductController.php
+│   │   ├── Middleware/SetApiLanguage.php
+│   │   ├── Requests/Api/V1/Demo/
+│   │   │   ├── StoreProductRequest.php
+│   │   │   └── UpdateProductRequest.php
+│   │   └── Resources/Api/V1/Demo/
+│   │       └── ProductResource.php
+│   ├── Models/DemoProduct.php
+│   ├── Services/Demo/ProductService.php
+│   └── Traits/ApiResponse.php
+├── database/migrations/
+│   └── 2026_06_12_124655_create_demo_products_table.php
+└── routes/
+    ├── api.php                    # Dynamic recursive v1 route loader
+    └── api/v1/demo/products.php   # Auto-prefixed to /api/v1/demo
 ```
 
 ---
 
-## 🚀 كيفية استخدام الاستراكشر (How to Use)
+## Requirements
 
-### 1. الروات (Routes)
-عند إنشاء ملف الروابط مثل `routes/api/v1/demo/products.php` بالمسارات التالية:
-```php
-Route::post('/products', StoreProductController::class);
-```
-سيتم توليد الرابط تلقائياً بناءً على المجلد الفرعي ليكون:
-`POST http://localhost:8000/api/v1/demo/products`
-
-### 2. الكنترولر (Controller)
-الكنترولر يستدعي الـ Service والـ Request والـ Resource ويعيد الاستجابة كالتالي:
-```php
-class StoreProductController extends Controller
-{
-    use ApiResponse;
-
-    protected $productService;
-
-    public function __construct(ProductService $productService)
-    {
-        $this->productService = $productService;
-    }
-
-    public function __invoke(StoreProductRequest $request)
-    {
-        $product = $this->productService->store($request->validated());
-
-        return $this->success(
-            new ProductResource($product),
-            'Product created successfully.',
-            201
-        );
-    }
-}
-```
+- PHP `>= 8.2`
+- Composer `>= 2.x`
+- SQLite or MySQL
 
 ---
 
-## 🧪 الروابط الجاهزة للتجربة (Postman Endpoint Examples)
+## Installation & Setup
 
-* **جلب جميع المنتجات (`GET`)**:
-  `http://127.0.0.1:8000/api/v1/demo/products`
-* **جلب تفاصيل منتج (`GET`)**:
-  `http://127.0.0.1:8000/api/v1/demo/products/1`
-* **إنشاء منتج (`POST`)**:
-  `http://127.0.0.1:8000/api/v1/demo/products`
-  *(إرسال بيانات `name`, `price`, `description` في الـ Body)*
-* **تعديل منتج (`PUT`)**:
-  `http://127.0.0.1:8000/api/v1/demo/products/1`
-* **حذف منتج (`DELETE`)**:
-  `http://127.0.0.1:8000/api/v1/demo/products/1`
+1. **Use this template** on GitHub (or clone it directly):
+   ```bash
+   git clone https://github.com/Abdallah257/laravel-clean-architecture-boilerplate.git my-api
+   cd my-api
+   ```
+
+2. **Install dependencies**
+   ```bash
+   composer install
+   ```
+
+3. **Configure environment & keys**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   php artisan jwt:secret
+   ```
+
+4. **Run migrations**
+   ```bash
+   php artisan migrate
+   ```
+
+5. **Start the development server**
+   ```bash
+   php artisan serve
+   ```
+
+---
+
+## Demo CRUD Endpoints (`/api/v1/demo`)
+
+> Note: Demo product routes are left unauthenticated out of the box so you can test the architecture immediately after setup. Attach `auth:api` (JWT) middleware when adapting for production modules.
+
+| Method | Endpoint | Payload / Notes |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/demo/products` | Paginated product list (`15` per page by default) |
+| `GET` | `/api/v1/demo/products/{id}` | Retrieve a single product by ID |
+| `POST` | `/api/v1/demo/products` | Create a product (`name`: required string, `price`: required numeric >= 0, `description`: optional string) |
+| `PUT` | `/api/v1/demo/products/{id}` | Update an existing product |
+| `DELETE` | `/api/v1/demo/products/{id}` | Delete an existing product |
+
+---
+
+## Extending the Boilerplate
+
+1. Create a new folder under `routes/api/v1/<domain>/` (e.g., `routes/api/v1/orders/orders.php`) — it is automatically registered under `/api/v1/orders`.
+2. Add single-action controllers under `app/Http/Controllers/Api/V1/<Domain>/`.
+3. Place validation in `app/Http/Requests/Api/V1/<Domain>/`, business logic in `app/Services/<Domain>/`, and output formatting in `app/Http/Resources/Api/V1/<Domain>/`.
+
+---
+
+## License
+
+This project is open-sourced under the [MIT License](LICENSE).
